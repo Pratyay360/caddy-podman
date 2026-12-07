@@ -24,35 +24,7 @@ mise run build
 
 ## Configuration
 
-### Caddyfile
-
-Enable the `podman` global option (defaults to the rootless Podman socket `$XDG_RUNTIME_DIR/podman/podman.sock`):
-
-```caddyfile
-{
-	podman
-}
-```
-
-Or configure options explicitly:
-
-```caddyfile
-{
-	podman {
-		socket unix:///run/user/1000/podman/podman.sock
-		network my-podman-net
-		prefer_host_ports
-		label_prefix caddy
-	}
-}
-```
-
-- `socket`: Podman Unix API socket path or `unix://` URI.
-- `network`: Default Podman network name when resolving container IPs.
-- `prefer_host_ports`: Resolve `{{upstreams}}` to published host ports (`HostIP:HostPort`) before container IPs (useful for rootless Podman when Caddy runs on the host).
-- `label_prefix`: Label prefix to inspect (defaults to `caddy`).
-
-### JSON
+### JSON caddy.json
 
 ```json
 {
@@ -65,35 +37,52 @@ Or configure options explicitly:
 }
 ```
 
-## Container Labels
+Caddy file
 
-Configuration is generated solely from container labels (`caddy` / `caddy.*` / `caddy_*`):
-
-```bash
-podman run -d \
-  -p 8080:80 \
-  --label caddy=http://app.localhost \
-  --label caddy.reverse_proxy='{{upstreams 80}}' \
-  docker.io/library/nginx:alpine
+```json
+{
+	podman {
+		socket unix:///run/user/1000/podman/podman.sock
+		network server
+	}
+}
 ```
 
-Supported features:
 
-- **Site blocks & directives**: `caddy=<site>`, `caddy.<directive>=<args>`, nested directives (`caddy.reverse_proxy.header_up`), and multi-site groups (`caddy_0`, `caddy_1`).
-- **Ordering / repeated directives**: `<N>_<directive>` or `<directive>_<N>` (for example `caddy.0_handle`, `caddy.1_handle`, `caddy.reverse_proxy.header_up_0`).
-- **Upstreams**: `{{upstreams}}`, `{{upstreams <port>}}`, or `{{upstreams <scheme> <port>}}` resolve to container network IPs (selectable per container with `caddy.network=<net>`), host-network `127.0.0.1:<port>`, or published host ports.
-- **Global options & snippets**: `caddy=""` with sub-labels (e.g. `caddy.email=...`) generates a global options block; `caddy="(snippet)"` generates a snippet.
 
-## Development
+```yaml
 
-```bash
-mise run test
-mise run lint
+name: server
+services:
+  caddy:
+    image: ghcr.io/pratyay360/caddy-podman:latest 
+    user: "0:0"
+    security_opt:
+      - label=disable
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+      - "8443:443"
+    command: caddy run --config /etc/caddy/Caddyfile
+    volumes:
+      - /run/user/1000/podman/podman.sock:/run/user/1000/podman/podman.sock
+      - ./Caddyfile:/etc/caddy/Caddyfile:Z
+      - ./caddy_data:/data:Z
+      - ./caddy_config:/config:Z
+    environment:
+      - CADDY_INGRESS_NETWORKS=server
+    networks:
+      - server
+
+networks:
+  server:
+    name: server
+    driver: bridge
+    external: true
+
 ```
 
-Or directly with Go:
 
-```bash
-go test -tags containers_image_openpgp ./...
-golangci-lint run
-```
+
+
+
