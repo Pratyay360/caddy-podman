@@ -1,0 +1,8 @@
+version: "2"
+
+run:
+  build-tags:
+    - containers_image_openpgp
+
+linters:
+  default: standard

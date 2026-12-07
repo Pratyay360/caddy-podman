@@ -1,0 +1,10 @@
+# Built binaries
+/caddy
+/caddy.exe
+
+# Go test & coverage artifacts
+*.test
+*.out
+coverage.*
+# Added by goreleaser init:
+dist/

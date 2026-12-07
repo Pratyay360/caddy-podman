@@ -2,6 +2,27 @@
 go = "1.27.1"
 "go:github.com/caddyserver/xcaddy/cmd/xcaddy" = "latest"
 golangci-lint = "latest"
+goreleaser = "latest"
 
 [deps]
 go = { auto = true }
+
+[env]
+GOFLAGS = "-tags=containers_image_openpgp"
+XCADDY_GO_BUILD_FLAGS = "-ldflags '-w -s' -trimpath -tags nobadger,nomysql,nopgx,containers_image_openpgp"
+
+[tasks.test]
+description = "Run Go unit tests"
+run = "go test -v ./..."
+
+[tasks.lint]
+description = "Run golangci-lint"
+run = "golangci-lint run"
+
+[tasks.fmt]
+description = "Format Go sources"
+run = "gofmt -w ."
+
+[tasks.build]
+description = "Build custom Caddy binary with caddy-podman"
+run = "xcaddy build --with github.com/Pratyay360/caddy-podman=."
