@@ -1,0 +1,7 @@
+[tools]
+go = "1.27.1"
+"go:github.com/caddyserver/xcaddy/cmd/xcaddy" = "latest"
+golangci-lint = "latest"
+
+[deps]
+go = { auto = true }
