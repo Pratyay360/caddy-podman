@@ -2,6 +2,11 @@
 
 A Caddy v2 app module that watches Podman containers over the Podman Unix API socket, generates Caddy configuration strictly from container labels, and dynamically reloads Caddy as containers start or stop.
 
+first turn on the podman service permanently 
+
+```bash
+systemctl --user enable --now podman
+```
 ## Build
 
 The Podman Go bindings require the `containers_image_openpgp` build tag so `gpgme` C headers are not needed:
