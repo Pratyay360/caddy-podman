@@ -19,8 +19,8 @@ import (
 )
 
 const (
-	defaultDebounceDelay   = 100 * time.Millisecond
-	defaultReconnectDelay  = 2 * time.Second
+	defaultDebounceDelay  = 100 * time.Millisecond
+	defaultReconnectDelay = 2 * time.Second
 )
 
 var (
@@ -105,11 +105,9 @@ func (p *Podman) Start() error {
 	runCtx, cancel := context.WithCancel(parentCtx)
 	p.cancel = cancel
 
-	rt.wg.Add(1)
-	go func() {
-		defer rt.wg.Done()
+	rt.wg.Go(func() {
 		p.run(runCtx)
-	}()
+	})
 
 	return nil
 }
@@ -149,9 +147,7 @@ func (p *Podman) run(ctx context.Context) {
 	}
 
 	rt := p.ensureRuntime()
-	rt.wg.Add(1)
-	go func() {
-		defer rt.wg.Done()
+	rt.wg.Go(func() {
 		for {
 			if ctx.Err() != nil {
 				return
@@ -171,7 +167,7 @@ func (p *Podman) run(ctx context.Context) {
 				trigger()
 			}
 		}
-	}()
+	})
 
 	debounce := p.debounceDelay
 	if debounce <= 0 {

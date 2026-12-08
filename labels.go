@@ -113,13 +113,13 @@ func groupContainerLabels(labels map[string]string, prefix string) map[string]ma
 		case strings.HasPrefix(rest, "."):
 			ensureGroup(groups, prefix)[rest[1:]] = val
 		case strings.HasPrefix(rest, "_"):
-			dot := strings.IndexByte(rest, '.')
-			if dot == -1 {
+			before, after, ok := strings.Cut(rest, ".")
+			if !ok {
 				groupKey := prefix + rest
 				ensureGroup(groups, groupKey)[""] = val
 			} else {
-				groupKey := prefix + rest[:dot]
-				subPath := rest[dot+1:]
+				groupKey := prefix + before
+				subPath := after
 				ensureGroup(groups, groupKey)[subPath] = val
 			}
 		}
