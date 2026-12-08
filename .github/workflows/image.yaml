@@ -37,14 +37,6 @@ jobs:
           containerfiles: |
             ./Containerfile
 
-      - name: Log in to GitHub Container Registry
-        uses: redhat-actions/podman-login@main
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ github.token }}
-
-
       - name: Login to GHCR
         uses: redhat-actions/podman-login@main
         with:
@@ -58,7 +50,7 @@ jobs:
         with:
           registry: ghcr.io
           image: ${{ github.repository }}
-          tags: ${{ steps.build.outputs.tags }}
+          tags: ${{ steps.build-image.outputs.tags }}
 
       - name: Generate Provenance
         uses: actions/attest-build-provenance@main
@@ -80,7 +72,7 @@ jobs:
         with:
           registry: docker.io
           image: ${{ github.repository }}
-          tags: ${{ steps.build.outputs.tags }}
+          tags: ${{ steps.build-image.outputs.tags }}
 
 
       - name: Login to Quay
@@ -91,15 +83,16 @@ jobs:
           password: ${{ secrets.QUAY_PASSWORD }}
 
       - name: Push to Quay
+        id: push-quay
         uses: redhat-actions/push-to-registry@main
         with:
           registry: quay.io
           image: ${{ github.repository }}
-          tags: ${{ steps.build.outputs.tags }}
+          tags: ${{ steps.build-image.outputs.tags }}
 
       - name: Generate Provenance
         uses: actions/attest-build-provenance@main
         with:
           subject-name: quay.io/${{ github.repository }}
-          subject-digest: ${{ steps.build.outputs.digest }}
+          subject-digest: ${{ steps.push-quay.outputs.digest }}
           push-to-registry: true
