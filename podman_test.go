@@ -339,4 +339,3 @@ func TestPodmanReloadDoesNotDeadlock(t *testing.T) {
 		t.Fatal("Stop() deadlocked inside loadFn")
 	}
 }
-

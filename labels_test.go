@@ -107,12 +107,12 @@ func TestGenerateCaddyfile_NetworksSchemeMultiSiteAndMerge(t *testing.T) {
 		{
 			ID: "c-multi",
 			Labels: map[string]string{
-				"caddy":                         "http://shared.localhost",
-				"caddy.0_handle":                "/api/*",
-				"caddy.0_handle.reverse_proxy":  "{{upstreams https 8443}}",
-				"caddy.network":                 "backend",
-				"caddy_1":                       "http://second.localhost",
-				"caddy_1.respond":               `"hello"`,
+				"caddy":                        "http://shared.localhost",
+				"caddy.0_handle":               "/api/*",
+				"caddy.0_handle.reverse_proxy": "{{upstreams https 8443}}",
+				"caddy.network":                "backend",
+				"caddy_1":                      "http://second.localhost",
+				"caddy_1.respond":              `"hello"`,
 			},
 			DefaultIP: "10.88.0.2",
 			IPAddresses: map[string]string{
