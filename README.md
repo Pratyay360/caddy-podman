@@ -9,11 +9,8 @@ systemctl --user enable --now podman
 ```
 ## Build
 
-The Podman Go bindings require the `containers_image_openpgp` build tag so `gpgme` C headers are not needed:
-
 ```bash
-XCADDY_GO_BUILD_FLAGS="-ldflags '-w -s' -trimpath -tags nobadger,nomysql,nopgx,containers_image_openpgp" \
-  xcaddy build --with github.com/Pratyay360/caddy-podman
+xcaddy build --with github.com/Pratyay360/caddy-podman
 ```
 
 For local development with `mise`:
@@ -81,8 +78,3 @@ networks:
     external: true
 
 ```
-
-
-
-
-

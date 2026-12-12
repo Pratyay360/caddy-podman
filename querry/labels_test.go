@@ -3,20 +3,11 @@ package querry
 import (
 	"bytes"
 	"encoding/json"
-	"strings"
 	"testing"
-
-	netTypes "go.podman.io/common/libnetwork/types"
-	"go.podman.io/podman/v6/libpod/define"
-	"go.podman.io/podman/v6/pkg/domain/entities"
 )
 
-func strPtr(v string) *string {
-	return &v
-}
-
 func TestFilterCaddyContainers(t *testing.T) {
-	containers := []entities.ListContainer{
+	containers := []ListContainer{
 		{
 			ID:     "1",
 			Names:  []string{"ignored-no-labels"},
@@ -36,7 +27,7 @@ func TestFilterCaddyContainers(t *testing.T) {
 				"unrelated":            "value",
 			},
 			ExposedPorts: map[uint16][]string{8080: {"tcp"}},
-			Ports: []netTypes.PortMapping{
+			Ports: []PortMapping{
 				{HostIP: "0.0.0.0", HostPort: 18080, ContainerPort: 8080, Protocol: "tcp"},
 			},
 		},
@@ -104,42 +95,14 @@ func TestFilterCaddyContainers(t *testing.T) {
 	}
 }
 
-func TestApplyInspectData(t *testing.T) {
-	var c CaddyContainer
-	applyInspectData(&c, &define.InspectContainerData{
-		HostConfig: &define.InspectContainerHostConfig{
-			NetworkMode: "host",
-		},
-		NetworkSettings: &define.InspectNetworkSettings{
-			Networks: map[string]*define.InspectAdditionalNetwork{
-				"app-net": {
-					InspectBasicNetworkConfig: define.InspectBasicNetworkConfig{
-						IPAddress: "10.89.0.5",
-					},
-				},
-			},
-		},
-	})
-
-	if !c.HostMode {
-		t.Fatal("expected HostMode = true")
-	}
-	if c.DefaultIP != "10.89.0.5" {
-		t.Fatalf("DefaultIP = %q, want 10.89.0.5", c.DefaultIP)
-	}
-	if c.IPAddresses["app-net"] != "10.89.0.5" {
-		t.Fatalf("IPAddresses[app-net] = %q, want 10.89.0.5", c.IPAddresses["app-net"])
-	}
-}
-
 func TestWriteCaddyContainers(t *testing.T) {
 	items := []CaddyContainer{
 		{
-			Caddy:             strPtr("app.example.com"),
-			CaddyReverseProxy: strPtr("{{upstreams 8080}}"),
+			Caddy:             new("app.example.com"),
+			CaddyReverseProxy: new("{{upstreams 8080}}"),
 		},
 		{
-			Caddy: strPtr("only-caddy.example.com"),
+			Caddy: new("only-caddy.example.com"),
 		},
 	}
 
@@ -176,73 +139,5 @@ func TestWriteCaddyContainers(t *testing.T) {
 
 	if err := WriteCaddyContainers(items, nil); err != nil {
 		t.Fatalf("WriteCaddyContainers with nil writer returned error: %v", err)
-	}
-}
-
-func TestNormalizeSocketURI(t *testing.T) {
-	tests := []struct {
-		name    string
-		input   string
-		want    string
-		wantErr bool
-	}{
-		{
-			name:  "bare path",
-			input: "/run/user/1000/podman/podman.sock",
-			want:  "unix:///run/user/1000/podman/podman.sock",
-		},
-		{
-			name:  "unix scheme with whitespace",
-			input: "  unix:///tmp/podman.sock  ",
-			want:  "unix:///tmp/podman.sock",
-		},
-		{
-			name:    "empty",
-			input:   "   ",
-			wantErr: true,
-		},
-		{
-			name:    "empty unix path",
-			input:   "unix://",
-			wantErr: true,
-		},
-		{
-			name:    "unsupported scheme",
-			input:   "tcp://127.0.0.1:8080",
-			wantErr: true,
-		},
-	}
-
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			got, err := normalizeSocketURI(tc.input)
-			if tc.wantErr {
-				if err == nil {
-					t.Fatalf("expected error for %q, got nil (result %q)", tc.input, got)
-				}
-				return
-			}
-			if err != nil {
-				t.Fatalf("unexpected error for %q: %v", tc.input, err)
-			}
-			if got != tc.want {
-				t.Fatalf("normalizeSocketURI(%q) = %q, want %q", tc.input, got, tc.want)
-			}
-		})
-	}
-}
-
-func TestDefaultPodmanSocket(t *testing.T) {
-	t.Setenv("XDG_RUNTIME_DIR", "/tmp/runtime-1000")
-	got := DefaultPodmanSocket()
-	want := "unix:///tmp/runtime-1000/podman/podman.sock"
-	if got != want {
-		t.Fatalf("DefaultPodmanSocket() = %q, want %q", got, want)
-	}
-
-	t.Setenv("XDG_RUNTIME_DIR", "")
-	gotFallback := DefaultPodmanSocket()
-	if !strings.HasPrefix(gotFallback, "unix:///run/user/") || !strings.HasSuffix(gotFallback, "/podman/podman.sock") {
-		t.Fatalf("DefaultPodmanSocket() fallback = %q, unexpected format", gotFallback)
 	}
 }

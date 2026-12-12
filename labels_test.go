@@ -8,7 +8,6 @@ import (
 	"github.com/Pratyay360/caddy-podman/querry"
 	"github.com/caddyserver/caddy/v2/caddyconfig"
 	_ "github.com/caddyserver/caddy/v2/modules/standard"
-	netTypes "go.podman.io/common/libnetwork/types"
 )
 
 func TestGenerateCaddyfile_ReverseProxyAndAdapt(t *testing.T) {
@@ -72,7 +71,7 @@ func TestGenerateCaddyfile_HostPortsFallbackAndPrefer(t *testing.T) {
 				"caddy":               ":80",
 				"caddy.reverse_proxy": "{{upstreams 3000}}",
 			},
-			Ports: []netTypes.PortMapping{
+			Ports: []querry.PortMapping{
 				{HostIP: "0.0.0.0", HostPort: 13000, ContainerPort: 3000, Protocol: "tcp"},
 			},
 		},
@@ -83,7 +82,7 @@ func TestGenerateCaddyfile_HostPortsFallbackAndPrefer(t *testing.T) {
 				"caddy.reverse_proxy": "{{upstreams 80}}",
 			},
 			DefaultIP: "10.88.0.20",
-			Ports: []netTypes.PortMapping{
+			Ports: []querry.PortMapping{
 				{HostIP: "127.0.0.1", HostPort: 18080, ContainerPort: 80, Protocol: "tcp"},
 			},
 		},

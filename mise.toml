@@ -1,6 +1,7 @@
 [tools]
 go = "1.27.1"
 "go:github.com/caddyserver/xcaddy/cmd/xcaddy" = "latest"
+gofumpt = "latest"
 golangci-lint = "latest"
 goreleaser = "latest"
 
@@ -8,8 +9,7 @@ goreleaser = "latest"
 go = { auto = true }
 
 [env]
-GOFLAGS = "-tags=containers_image_openpgp"
-XCADDY_GO_BUILD_FLAGS = "-ldflags '-w -s' -trimpath -tags nobadger,nomysql,nopgx,containers_image_openpgp"
+XCADDY_GO_BUILD_FLAGS = "-ldflags '-w -s' -trimpath"
 
 [tasks.test]
 description = "Run Go unit tests"
